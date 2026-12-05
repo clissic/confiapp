@@ -14,11 +14,13 @@ import {
   publicFileExists,
   shouldFallbackToIndex,
 } from './prod-request-policy.mjs';
+import { createContentSecurityPolicy } from './content-security-policy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const port = Number(process.env.PORT) || 3001;
 const host = '0.0.0.0';
+const contentSecurityPolicy = createContentSecurityPolicy(process.env);
 const rateLimiter = createRateLimiter({
   max: Number(process.env.WEB_RATE_LIMIT_MAX) || 300,
   windowMs: Number(process.env.WEB_RATE_LIMIT_WINDOW_MS) || 60_000,
@@ -33,6 +35,7 @@ if (!existsSync(path.join(dist, 'index.html'))) {
 
 const server = http.createServer((request, response) => {
   applySecurityHeaders(response);
+  response.setHeader(contentSecurityPolicy.headerName, contentSecurityPolicy.headerValue);
   const pathname = normalizeRequestPath(request.url);
 
   if (!isHealthPath(pathname)) {
