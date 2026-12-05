@@ -89,6 +89,20 @@ Opcional. Sin DSN no se inicializa nada y la app funciona igual.
 
 No se envían datos de usuario, cookies ni bodies, y `beforeSend` filtra headers `Authorization`/`Cookie` y campos sensibles (contraseñas, tokens, secretos, cédula/documento). Ver `apps/api/src/instrument.ts` y `apps/web/src/instrument.ts`.
 
+### Content Security Policy (web)
+
+`apps/web/scripts/serve-prod.mjs` agrega el header CSP en runtime. Por defecto va en modo solo reporte (`Content-Security-Policy-Report-Only`): avisa lo que bloquearía pero no bloquea nada.
+
+| Variable (servicio web) | Efecto |
+|-------------------------|--------|
+| `CSP_MODE` | `enforce` activa `Content-Security-Policy` real. Cualquier otro valor o vacío deja solo reporte. |
+| `CSP_STORAGE_ORIGIN` | Origen del bucket (por ejemplo el `AWS_ENDPOINT_URL` de la API). Habilita las subidas con URL prefirmada y la vista previa de PDF. |
+| `VITE_API_URL` | Se lee en runtime para permitir HTTP y WebSocket hacia la API. |
+| `VITE_SENTRY_DSN` | Se lee en runtime para permitir el ingest de Sentry y mandar los reportes de la CSP a Sentry. |
+| `CSP_REPORT` | `false` deja de mandar reportes a Sentry. |
+
+Ver `apps/web/scripts/content-security-policy.mjs`.
+
 ## Documentación
 
 | Doc | Contenido |
