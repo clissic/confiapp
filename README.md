@@ -103,6 +103,17 @@ No se envían datos de usuario, cookies ni bodies, y `beforeSend` filtra headers
 
 Ver `apps/web/scripts/content-security-policy.mjs`.
 
+### IP real del visitante detrás de Cloudflare (web)
+
+`apps/web/scripts/client-ip.mjs` decide qué IP usa el rate limit de `serve-prod.mjs`:
+
+1. Toma la IP que informa el borde de Railway (`X-Real-IP`, con `X-Forwarded-For` y el socket como respaldo). Railway sobrescribe esos headers, así que un cliente no los puede falsificar.
+2. Solo si esa IP está en los rangos publicados de Cloudflare (`apps/web/scripts/cloudflare-ip-ranges.mjs`), usa `CF-Connecting-IP`. En cualquier otro caso lo ignora.
+
+| Variable (servicio web) | Efecto |
+|-------------------------|--------|
+| `WEB_CLOUDFLARE_ORIGIN_SECRET` | Opcional, mínimo 32 caracteres. Si está definida, `CF-Connecting-IP` solo se acepta cuando el pedido trae el header `X-Cloudflare-Origin-Secret` con ese valor (se agrega con una Transform Rule en Cloudflare). Reemplaza el chequeo por rangos. |
+
 ## Documentación
 
 | Doc | Contenido |

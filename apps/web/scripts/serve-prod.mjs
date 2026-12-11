@@ -6,7 +6,6 @@ import handler from 'serve-handler';
 import {
   applySecurityHeaders,
   createRateLimiter,
-  getClientIp,
   isHealthPath,
   isProbePath,
   normalizeRequestPath,
@@ -15,12 +14,16 @@ import {
   shouldFallbackToIndex,
 } from './prod-request-policy.mjs';
 import { createContentSecurityPolicy } from './content-security-policy.mjs';
+import { createClientIpResolver } from './client-ip.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const port = Number(process.env.PORT) || 3001;
 const host = '0.0.0.0';
 const contentSecurityPolicy = createContentSecurityPolicy(process.env);
+const getClientIp = createClientIpResolver({
+  originSecret: (process.env.WEB_CLOUDFLARE_ORIGIN_SECRET ?? '').trim(),
+});
 const rateLimiter = createRateLimiter({
   max: Number(process.env.WEB_RATE_LIMIT_MAX) || 300,
   windowMs: Number(process.env.WEB_RATE_LIMIT_WINDOW_MS) || 60_000,

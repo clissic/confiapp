@@ -94,7 +94,6 @@ export function shouldFallbackToIndex(pathname) {
   return true;
 }
 
-
 export function publicFileExists(distDir, pathname) {
   const relative = pathname.replace(/^\/+/, '');
   const resolved = path.resolve(distDir, relative);
@@ -102,17 +101,6 @@ export function publicFileExists(distDir, pathname) {
   const prefix = root.endsWith(path.sep) ? root : `${root}${path.sep}`;
   if (resolved !== root && !resolved.startsWith(prefix)) return false;
   return existsSync(resolved) && statSync(resolved).isFile();
-}
-
-export function getClientIp(request) {
-  const forwarded = request?.headers?.['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim() !== '') {
-    return forwarded.split(',')[0].trim();
-  }
-  if (Array.isArray(forwarded) && forwarded[0]) {
-    return String(forwarded[0]).split(',')[0].trim();
-  }
-  return request?.socket?.remoteAddress ?? 'unknown';
 }
 
 export function applySecurityHeaders(response) {

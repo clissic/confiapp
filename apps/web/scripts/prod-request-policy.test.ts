@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   createRateLimiter,
-  getClientIp,
   getFileExtension,
   hasFileExtension,
   isAssetPath,
@@ -70,24 +69,6 @@ describe('shouldFallbackToIndex', () => {
     expect(shouldFallbackToIndex('/manifest.json')).toBe(false);
     expect(shouldFallbackToIndex('/.env')).toBe(false);
     expect(shouldFallbackToIndex('/index.php')).toBe(false);
-  });
-});
-
-describe('getClientIp', () => {
-  it('usa el primer valor de X-Forwarded-For', () => {
-    expect(
-      getClientIp({
-        headers: { 'x-forwarded-for': ' 203.0.113.10, 10.0.0.1 ' },
-        socket: { remoteAddress: '127.0.0.1' },
-      }),
-    ).toBe('203.0.113.10');
-    expect(
-      getClientIp({
-        headers: {},
-        socket: { remoteAddress: '127.0.0.1' },
-      }),
-    ).toBe('127.0.0.1');
-    expect(getClientIp({ headers: {} })).toBe('unknown');
   });
 });
 
